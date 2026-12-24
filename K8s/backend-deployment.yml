@@ -21,5 +21,14 @@ spec:
         ports:
           - containerPort: 5001
         env:
-          - name: NODE_ENV
-            value: production
+        - name: NODE_ENV
+          value: production
+        - name: MONGODB_URI
+          value: "mongodb://mongoadmin:secret@mongodb:27017/dbname?authSource=admin"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: chatapp-secrets
+              key: jwt 
+        - name: PORT
+          value: "5001"
