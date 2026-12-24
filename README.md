@@ -1,243 +1,341 @@
-[![Fork Button](https://img.shields.io/github/forks/iemafzalhassan/full-stack_chatApp?style=social)](https://github.com/iemafzalhassan/full-stack_chatApp/fork)
+# Full-Stack Real-Time Chat Application
 
-
-# Real-Time Chat Application
-
-
-Welcome to the **Full Stack Realtime Chat App** project, where we're building a scalable and secure real-time chat experience using the latest technologies. Whether you're a seasoned developer or a beginner, we invite you to contribute and be a part of this exciting journey!
+A full-stack real-time chat application with React, Node.js, Express,
+MongoDB, Socket.IO, Docker, and Kubernetes manifests.
 
 ## Table of Contents
 
+- [Overview](#overview)
+- [Architecture](#architecture)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Repository Structure](#repository-structure)
+- [Prerequisites](#prerequisites)
+- [Environment Configuration](#environment-configuration)
+- [Run with Docker Compose](#run-with-docker-compose)
+- [Run Locally Without Containers](#run-locally-without-containers)
+- [Deploy to Kubernetes](#deploy-to-kubernetes)
+- [Useful Kubernetes Commands](#useful-kubernetes-commands)
+- [Current Kubernetes Manifest Caveats](#current-kubernetes-manifest-caveats)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
 
-* [Introduction](#introduction)
-* [Features](#features)
-* [Tech Stack](#tech-stack)
-* [Getting Started](#getting-started)
-* [Building the Backend](#building-the-backend)
-* [Running the Application](#running-the-application)
-* [Contributing](#contributing)
-* [Future Plans](#future-plans)
-* [License](#license)
+## Overview
 
-## 📝 Introduction
+The application provides account registration/login, protected chat APIs,
+real-time messaging, online user status, and profile-picture management.
+JWT is used for authentication and Socket.IO provides real-time communication.
 
-This project aims to provide a real-time chat experience that's both scalable and secure. With a focus on modern technologies, we're building an application that's easy to use and maintain.
+## Architecture
 
-## ✨ Features
+```text
+Browser
+  |
+  | HTTP / WebSocket
+  v
+Frontend (React + Nginx)
+  |
+  | /api and /socket.io
+  v
+Backend (Node.js + Express + Socket.IO)
+  |
+  v
+MongoDB
+```
 
+The Docker Compose setup runs the frontend, backend, and MongoDB together.
+The `K8s/` directory contains Kubernetes resources for the same
+three application components, plus an Ingress.
 
-* **Real-time Messaging**: Send and receive messages instantly using Socket.io 
-* **User Authentication & Authorization**: Securely manage user access with JWT 
-* **Scalable & Secure Architecture**: Built to handle large volumes of traffic and data 
-* **Modern UI Design**: A user-friendly interface crafted with React and TailwindCSS 
-* **Profile Management**: Users can upload and update their profile pictures 
-* **Online Status**: View real-time online/offline status of users 
+## Features
 
+- User registration and login
+- JWT-based protected routes
+- Real-time messaging with Socket.IO
+- Online/offline user status
+- Profile picture upload/update
+- Responsive React UI
+- Containerized frontend and backend
+- Kubernetes deployment examples
 
-## 🛠️ Tech Stack
+## Technology Stack
 
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, Vite, Tailwind CSS, DaisyUI, Zustand |
+| Backend | Node.js, Express, Socket.IO |
+| Database | MongoDB |
+| Authentication | JWT |
+| Web server | Nginx |
+| Containerization | Docker and Docker Compose |
+| Orchestration | Kubernetes and Ingress NGINX |
 
-* **Backend:** Node.js, Express, MongoDB, Socket.io
-* **Frontend:** React, TailwindCSS
-* **Containerization:** Docker
-* **Orchestration:** Kubernetes (planned)
-* **Web Server:** Nginx
-* **State Management:** Zustand
-* **Authentication:** JWT
-* **Styling Components:** DaisyUI
+## Repository Structure
 
+```text
+.
+|-- backend/             # Express API and Socket.IO server
+|-- frontend/            # React application and Nginx configuration
+|-- K8s/                 # Kubernetes manifests
+|-- docker-compose.yml   # Local containerized stack
+|-- .env                 # Local Docker environment values
+|-- Jenkinsfile          # CI/CD example
+`-- package.json         # Root build/start scripts
+```
 
-### 🔧 Prerequisites
+Important Kubernetes files:
 
+| File | Purpose |
+| --- | --- |
+| `K8s/namespace.yml` | Creates the `chat-app` namespace |
+| `K8s/secrets.yml` | Example JWT Secret |
+| `K8s/mongodb-deployment.yml` | MongoDB workload |
+| `K8s/mongodb-service.yml` | MongoDB internal Service |
+| `K8s/mongodb-pv.yml` | Example storage resource |
+| `K8s/mongodb-pvc.yml` | MongoDB persistent volume claim |
+| `K8s/backend-deployment.yml` | Backend workload |
+| `K8s/backend-service.yml` | Backend internal Service |
+| `K8s/frontend-deloyment.yml` | Frontend workload (filename is currently misspelled) |
+| `K8s/frontend-service.yml` | Frontend internal Service |
+| `K8s/ingress.yml` | Host-based external routing |
 
-* **[Node.js](https://nodejs.org/)** (v14 or higher)
-* **[Docker](https://www.docker.com/get-started)** (for containerizing the app)
-* **[Git](https://git-scm.com/downloads)** (to clone the repository)
+## Prerequisites
 
+- Git
+- Node.js 18 or later
+- npm
+- Docker and Docker Compose
+- A Kubernetes cluster
+- `kubectl`
+- An Ingress NGINX controller for Ingress-based access
+- A storage provisioner or a suitable PersistentVolume for MongoDB
 
-### 📝 Environment Configuration
+## Environment Configuration
 
-Create a `.env` file in the root directory with the following configuration:
+The repository includes a `.env` file for Docker Compose. Values for the
+Docker Compose MongoDB service are normally:
 
 ```env
-# Database Configuration
 MONGODB_URI=mongodb://root:admin@mongo:27017/chatApp?authSource=admin&retryWrites=true&w=majority
-
-# JWT Configuration
-JWT_SECRET=your_jwt_secret_key
-
-# Server Configuration
+JWT_SECRET=replace-with-a-long-random-secret
 PORT=5001
 NODE_ENV=production
 ```
 
-> **Note:** 
-> - Replace `your_jwt_secret_key` with a strong secret key
-> - For local development without Docker, change `MONGODB_URI` to `mongodb://localhost:27017/chatApp`
-> - You can use command ```echo "Text what you want" | base64
+Do not commit real secrets. For Docker Compose, rotate `JWT_SECRET` and
+MongoDB credentials before using the stack outside a local development
+environment. The Kubernetes manifests currently contain sample credentials;
+replace them and preferably store both database credentials and JWT data in
+Kubernetes Secrets.
 
-### Clone the Repository
-
-```bash
-git clone https://github.com/iemafzalhassan/full-stack_chatApp.git
-```
-
-🏗️ Build and Run the Application
-
-Follow these steps to build and run the application:
-
-1. Build & Run the Containers:
+To create a Kubernetes JWT Secret from a literal value:
 
 ```bash
-cd full-stack_chatApp
-```
-```bash
-docker-compose up -d --build
+kubectl -n chat-app create secret generic chatapp-secrets \
+  --from-literal=jwt='<your-long-random-jwt-secret>' \
+  --dry-run=client -o yaml
 ```
 
-2. Access the application in your browser:
+Save the output to a Secret manifest or pipe it directly to `kubectl apply`.
+Do not reuse the encoded value in `K8s/secrets.yml` for a real environment.
 
-```
-http://localhost
-```
----
+## Run with Docker Compose
 
-## 🛠️ Getting Started
-
-Follow these simple steps to get the project up and running on your local Host using docker.
+From the project root:
 
 ```bash
-git clone https://github.com/iemafzalhassan/full-stack_chatApp.git
+docker compose up --build
 ```
+
+Stop the stack:
 
 ```bash
-cd full-stack_chatApp
+docker compose down
 ```
-## Create a Docker network:
+
+To remove the MongoDB volume as well:
 
 ```bash
-docker network create full-stack
+docker compose down -v
 ```
 
-## 🛠️ Building the Frontend
+With the included Compose configuration, the frontend is published on:
+
+- Frontend: `http://localhost:8080`
+- Backend: `http://localhost:5001`
+- MongoDB: `localhost:27017`
+
+The frontend Nginx configuration proxies `/api/` and `/socket.io/` to the
+backend. Compose logs are useful while diagnosing startup or database
+connection issues:
 
 ```bash
-cd frontend
+docker compose logs -f
 ```
+
+## Run Locally Without Containers
+
+Install dependencies and build the frontend:
 
 ```bash
-docker build -t full-stack_frontend .
+npm install --prefix backend
+npm install --prefix frontend
+npm run build --prefix frontend
 ```
 
-### Run the Frontend container:
+Start MongoDB separately and set `MONGODB_URI` appropriately. For a local
+MongoDB instance without Docker credentials:
 
-```bash
-docker run -d --network=full-stack  -p 5173:5173 --name frontend full-stack_frontend:latest
+```env
+MONGODB_URI=mongodb://localhost:27017/chatApp
+JWT_SECRET=replace-with-a-long-random-secret
+PORT=5001
+NODE_ENV=development
 ```
-#### The frontend will now be accessible on port 5173.
 
-
-## Run the MongoDB Container:
-
-```bash
-docker run -d -p 27017:27017 --name mongo mongo:latest
-```
----
-
-## 🛠️ Building the Backend
+Start the backend:
 
 ```bash
 cd backend
+npm start
 ```
 
-### Build the Backend image:
+Start the frontend in another terminal:
 
 ```bash
-docker build -t full-stack_backend .
+cd frontend
+npm run dev
 ```
 
-### Run the Backend container:
+Use the ports printed by Vite and ensure the frontend development API URL
+matches the running backend.
+
+## Deploy to Kubernetes
+
+The manifests use the `chat-app` namespace and public container images from
+`sumitghosh111/chatapp-backend:latest` and
+`sumitghosh111/chatapp-frontend:latest`.
+
+1. Correct the manifest issues listed [below](#current-kubernetes-manifest-caveats).
+2. Build and publish your own frontend/backend images if you change source code.
+3. Update image names and tags in the deployments.
+4. Configure MongoDB credentials consistently in MongoDB and backend resources.
+5. Create or update the JWT Secret.
+6. Apply the resources:
 
 ```bash
-docker run -d --network=full-stack --add-host=host.docker.internal:host-gateway -p 5001:5001 --env-file .env full-stack_backend
+kubectl apply -f K8s/namespace.yml
+kubectl apply -f K8s/secrets.yml
+kubectl apply -f K8s/mongodb-pv.yml
+kubectl apply -f K8s/mongodb-pvc.yml
+kubectl apply -f K8s/mongodb-deployment.yml
+kubectl apply -f K8s/mongodb-service.yml
+kubectl apply -f K8s/backend-deployment.yml
+kubectl apply -f K8s/backend-service.yml
+kubectl apply -f K8s/frontend-deloyment.yml
+kubectl apply -f K8s/frontend-service.yml
+kubectl apply -f K8s/ingress.yml
 ```
-#### This will build and run the backend container, exposing the backendAPI on port 5001.
 
-`Backend API: http://localhost:5001`
+The example Ingress uses `chat-tws.com`. Add a local DNS/hosts entry for
+testing, or replace the host with a DNS name or LoadBalancer address that
+resolves to the Ingress controller.
 
-### To Verify the conncetion between backend and databse:
+Example `/etc/hosts` entry for a cluster exposed at `127.0.0.1`:
+
+```text
+127.0.0.1 chat-tws.com
+```
+
+Windows hosts-file location: `C:\Windows\System32\drivers\etc\hosts`
+
+## Useful Kubernetes Commands
+
 ```bash
-docker-compose logs -f
+kubectl get all -n chat-app
+kubectl get ingress -n chat-app
+kubectl get pods -n chat-app
+kubectl describe pod <pod-name> -n chat-app
+kubectl logs <pod-name> -n chat-app
+kubectl logs deployment/backend-deployment -n chat-app
+kubectl logs deployment/frontend-deployment -n chat-app
+kubectl delete namespace chat-app
 ```
 
-### Once the backend and frontend containers are running, you can access the application in your browser:
+Watch rollouts:
 
-`Frontend: http://localhost`
+```bash
+kubectl rollout status deployment/backend-deployment -n chat-app
+kubectl rollout status deployment/frontend-deployment -n chat-app
+```
 
+## Current Kubernetes Manifest Caveats
 
-You can now interact with the real-time chat app and start messaging!
+The YAML in `K8s/` is useful as a starting example, but several items should
+be corrected before expecting `kubectl apply` and a working deployment:
 
----
+- `mongodb-pv.yml` is declared as a `PersistentVolumeClaim` but contains
+  PersistentVolume fields.
+- The MongoDB Deployment places `volumes` under the container instead of at
+  the Pod spec level.
+- `frontend-service.yml` appears to have `ports` indented under `selector`,
+  rather than at Service spec level.
+- `frontend-deloyment.yml` has an empty container `name`.
+- The Ingress is missing an explicit `ingressClassName`, and its
+  `rewrite-target: /` plus `/api` routing may not match the frontend Nginx
+  proxy design.
+- MongoDB and JWT credentials are hard-coded/example values.
+- MongoDB should use a valid PersistentVolume/PersistentVolumeClaim pair.
+- `latest` tags make rollouts non-reproducible; use immutable image tags or
+  digests.
+- The current manifests should not be used as-is for production.
 
+At minimum, separate MongoDB PV/PVC definitions correctly, mount the PVC
+from the Pod spec, fix Service/deployment indentation and names, and decide
+whether `/api` should be routed by the Ingress to the backend or proxied by
+frontend Nginx. If `/api` is routed through the Ingress, configure routing
+and rewrites deliberately so backend paths are not rewritten incorrectly.
+Socket.IO routing also requires WebSocket upgrade support in the Ingress.
 
+## Troubleshooting
 
-### 🤝 Contributing
+### Backend cannot connect to MongoDB
 
+- Confirm the MongoDB Pod and Service are running.
+- Verify username, password, database, and `authSource` in `MONGODB_URI`.
+- Check backend logs:
 
-We welcome contributions from DevOps & Developer of all skill levels! Here's how you can contribute:
+  ```bash
+  kubectl logs deployment/backend-deployment -n chat-app
+  ```
 
-**Report bugs:** If you encounter any bugs or issues, please open an issue with detailed information.
-**Suggest features:** Have an idea for a new feature? Open an issue to discuss it with the community.
-**Submit pull requests:** If you have a fix or a feature you'd like to contribute, submit a pull request. Ensure your changes pass any linting or tests, if applicable.
+### Pods remain Pending
 
-### 🌐 Join the Community
+- Inspect events:
 
-We invite you to join our community of developers and contributors. Let's work together to build an amazing real-time chat application!
+  ```bash
+  kubectl describe pod <pod-name> -n chat-app
+  kubectl get events -n chat-app --sort-by=.metadata.creationTimestamp
+  ```
 
-* **Star this repository** to show your support
-* **Fork this repository** to contribute to the project
-* **Open an issue** to report bugs or suggest features
-* **Submit a pull request** to contribute code changes
+- A Pending MongoDB Pod may indicate PVC or storage-provisioner problems.
+- For local clusters, ensure a supported PersistentVolume or dynamic
+  provisioner exists.
 
-## 🔮 Future Plans
+### Frontend loads but API or real-time features fail
 
+- Check frontend Nginx routing and backend Service DNS.
+- Confirm `/api/` and `/socket.io/` reach the backend.
+- Verify Ingress rules and WebSocket upgrade annotations/configuration.
+- Inspect browser developer tools and both frontend/backend logs.
 
-This project is evolving, and here are a few exciting things on the horizon:
+### Ingress host is unreachable
 
-* [ ] **CI/CD Pipelines:** Implement Continuous Integration and Continuous Deployment pipelines to automate testing and deployment.
-* [ ] **Kubernetes (K8s):** Add Kubernetes manifests for container orchestration to deploy the app on cloud platforms like AWS, GCP, or Azure.
-* [ ] **Feature Expansion:** Add more features like group chats, media sharing, and user status updates.
-* **Stay tuned for updates as we continue to improve and expand this project!**
+- Confirm an Ingress controller is installed.
+- Confirm DNS or hosts-file routing.
+- Inspect `kubectl get ingress -n chat-app` and the controller logs.
 
----
+## License
 
-## 📚 Project Snapshots:
-
-![Settings](frontend/public/settings.png)
-
-![chat](frontend/public/chat.png)
-
-![logout](/frontend/public/logout.png)
-
-![Login](/frontend/public/login.png)
-
-
-
-## 📜 License
-
-
-This project is licensed under the MIT License. See the LICENSE file for more details.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+See [LICENSE](LICENSE). The source project and this Kubernetes deployment
+example should be reviewed for applicable upstream licensing obligations.
